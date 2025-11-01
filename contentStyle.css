@@ -1,0 +1,98 @@
+/* contentStyle.css */
+#shoeisha-download-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+#shoeisha-download-btn {
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+}
+
+#shoeisha-download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    background: linear-gradient(135deg, #c0392b, #a93226);
+}
+
+#shoeisha-download-btn:active {
+    transform: translateY(0);
+}
+
+#shoeisha-download-btn:disabled {
+    background: #95a5a6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+#shoeisha-controls-group {
+    display: none;
+    gap: 8px;
+}
+
+#shoeisha-pause-resume-btn, #shoeisha-cancel-btn {
+    padding: 8px 16px;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+}
+
+#shoeisha-pause-resume-btn {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+#shoeisha-pause-resume-btn:hover {
+    background: linear-gradient(135deg, #2980b9, #2471a3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+#shoeisha-cancel-btn {
+    background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+}
+
+#shoeisha-cancel-btn:hover {
+    background: linear-gradient(135deg, #7f8c8d, #6c7b7d);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ダウンロード進捗表示 */
+.download-progress {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    z-index: 10000;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    font-size: 12px;
+    max-width: 250px;
+    border-left: 4px solid #3498db;
+    word-break: break-word;
+    line-height: 1.4;
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+}

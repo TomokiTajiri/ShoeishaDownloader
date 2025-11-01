@@ -1,0 +1,188 @@
+<!-- popup.html -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoeisha Downloader</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+            width: 380px;
+            padding: 15px;
+            margin: 0;
+            background: #f8f9fa;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        h3 {
+            margin: 0 0 5px 0;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        .book-info {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+        .book-title {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            color: #2c3e50;
+        }
+        .book-details {
+            font-size: 11px;
+            color: #7f8c8d;
+            line-height: 1.4;
+        }
+        .book-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 10px;
+            color: #95a5a6;
+        }
+        .download-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 20px;
+            margin: 5px 0;
+            text-align: center;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .download-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .download-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .control-btn {
+            display: block;
+            width: 100%;
+            padding: 10px 20px;
+            margin: 3px 0;
+            text-align: center;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .pause-resume-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+        .pause-resume-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #2471a3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .cancel-btn {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+        .cancel-btn:hover {
+            background: linear-gradient(135deg, #7f8c8d, #6c7b7d);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .progress {
+            margin: 10px 0;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #333;
+            min-height: 40px;
+            word-break: break-word;
+            white-space: pre-line;
+            padding: 8px;
+            background: #e8f4fd;
+            border-radius: 6px;
+            border-left: 3px solid #3498db;
+        }
+        .info {
+            font-size: 10px;
+            color: #7f8c8d;
+            text-align: center;
+            margin-top: 15px;
+            border-top: 1px solid #ecf0f1;
+            padding-top: 10px;
+        }
+        .loading {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 12px;
+            padding: 20px;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin: 5px 0;
+        }
+        .controls-group {
+            display: none;
+        }
+        .download-status {
+            font-size: 11px;
+            color: #7f8c8d;
+            text-align: center;
+            margin: 5px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h3>📚 Shoeisha Downloader</h3>
+    </div>
+    
+    <div id="bookInfo" class="book-info">
+        <div class="loading">書籍情報を読み込み中...</div>
+    </div>
+    
+    <button id="downloadBtn" class="download-btn">📥 電子書籍をダウンロード</button>
+    
+    <div id="controlsGroup" class="controls-group">
+        <div id="downloadStatus" class="download-status"></div>
+        <button id="pauseResumeBtn" class="control-btn pause-resume-btn">⏸️ 一時停止</button>
+        <button id="cancelBtn" class="control-btn cancel-btn">❌ キャンセル</button>
+    </div>
+    
+    <div id="progress" class="progress"></div>
+    
+    <div class="info">
+        Version 1.2.2<br>
+        電子書籍の閲覧ページで使用してください
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
