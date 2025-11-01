@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Shoeisha Downloader",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "Shoeishaの電子書籍をダウンロードします",
   "permissions": [
     "activeTab",

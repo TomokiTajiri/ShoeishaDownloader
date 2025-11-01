@@ -1,4 +1,5 @@
 // popup.js
+// popup.js
 // Unicodeエスケープをデコードする関数
 function decodeUnicode(str) {
     return str.replace(/\\u([\dA-F]{4})/gi, function(match, grp) {
@@ -14,6 +15,15 @@ let currentDownloadState = {
   totalPages: 0
 };
 
+// 電子書籍の閲覧ページかどうかをチェックする関数
+function isBookPage(url) {
+    const bookPatterns = [
+        /https:\/\/www\.shoeisha\.co\.jp\/actibook\/.*/,
+        /https:\/\/www\.shoeisha\.co\.jp\/book\/fullview\/.*\/pc.*/
+    ];
+    return bookPatterns.some(pattern => pattern.test(url));
+}
+
 // 書籍情報を取得して表示
 async function loadBookInfo() {
     const bookInfoElement = document.getElementById('bookInfo');
@@ -24,6 +34,19 @@ async function loadBookInfo() {
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
         if (!tab) {
             throw new Error('アクティブなタブが見つかりません');
+        }
+
+        // 現在のページが電子書籍閲覧ページかチェック
+        if (!isBookPage(tab.url)) {
+            bookInfoElement.innerHTML = `
+                <div class="book-title">Shoeisha Downloader</div>
+                <div class="book-details">電子書籍の閲覧ページで開いてください</div>
+                <div class="book-meta">
+                    <span>対応ページ: actibook または book/fullview</span>
+                </div>
+            `;
+            downloadBtn.disabled = true;
+            return;
         }
 
         // コンテンツスクリプトから書籍情報を取得
@@ -61,7 +84,12 @@ async function loadBookInfo() {
             throw new Error(response?.error || '書籍情報の取得に失敗しました');
         }
     } catch (error) {
-        console.error('書籍情報の読み込みエラー:', error);
+        // 電子書籍ページでのみエラーログを出力
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (tab && isBookPage(tab.url)) {
+            console.error('書籍情報の読み込みエラー:', error);
+        }
+        
         bookInfoElement.innerHTML = `
             <div class="error">エラー: ${error.message}</div>
             <div class="book-details">電子書籍の閲覧ページで開いてください</div>
@@ -79,8 +107,7 @@ async function checkDownloadState() {
             updateDownloadControls(response.state);
         }
     } catch (error) {
-        console.log('状態取得エラー:', error);
-        // エラーは無視
+        // エラーログは出力しない（ポップアップなので）
     }
 }
 
@@ -140,6 +167,11 @@ document.getElementById('downloadBtn').addEventListener('click', async () => {
             throw new Error('アクティブなタブが見つかりません');
         }
 
+        // 電子書籍ページかどうか再確認
+        if (!isBookPage(tab.url)) {
+            throw new Error('このページは電子書籍の閲覧ページではありません');
+        }
+
         // コンテンツスクリプトにメッセージを送信（ダウンロード開始はコンテンツスクリプト経由）
         const response = await Promise.race([
             chrome.tabs.sendMessage(tab.id, { action: "startDownload" }),
@@ -156,7 +188,12 @@ document.getElementById('downloadBtn').addEventListener('click', async () => {
     } catch (error) {
         statusElement.textContent = 'エラー: ' + error.message;
         updateDownloadControls({ isDownloading: false, isPaused: false });
-        console.error('ポップアップエラー:', error);
+        
+        // 電子書籍ページでのみエラーログを出力
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (tab && isBookPage(tab.url)) {
+            console.error('ポップアップエラー:', error);
+        }
     }
 });
 
@@ -170,25 +207,26 @@ document.getElementById('pauseResumeBtn').addEventListener('click', async () => 
             const response = await chrome.runtime.sendMessage({ action: "resumeDownload" });
             if (response && response.success) {
                 statusElement.textContent = 'ダウンロードを再開しました';
-                console.log('再開成功');
             } else {
                 statusElement.textContent = '再開に失敗しました: ダウンロードが一時停止されていません';
-                console.log('再開失敗');
             }
         } else {
             // 一時停止 - 直接バックグラウンドに送信
             const response = await chrome.runtime.sendMessage({ action: "pauseDownload" });
             if (response && response.success) {
                 statusElement.textContent = 'ダウンロードを一時停止しました';
-                console.log('一時停止成功');
             } else {
                 statusElement.textContent = '一時停止に失敗しました: ダウンロードが実行中ではありません';
-                console.log('一時停止失敗');
             }
         }
     } catch (error) {
         statusElement.textContent = 'エラー: ' + error.message;
-        console.error('一時停止/再開エラー:', error);
+        
+        // 電子書籍ページでのみエラーログを出力
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (tab && isBookPage(tab.url)) {
+            console.error('一時停止/再開エラー:', error);
+        }
     }
 });
 
@@ -202,14 +240,17 @@ document.getElementById('cancelBtn').addEventListener('click', async () => {
         if (response && response.success) {
             statusElement.textContent = 'ダウンロードをキャンセルしました';
             updateDownloadControls({ isDownloading: false, isPaused: false });
-            console.log('キャンセル成功');
         } else {
             statusElement.textContent = 'キャンセルに失敗しました: ダウンロードが実行中ではありません';
-            console.log('キャンセル失敗');
         }
     } catch (error) {
         statusElement.textContent = 'エラー: ' + error.message;
-        console.error('キャンセルエラー:', error);
+        
+        // 電子書籍ページでのみエラーログを出力
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (tab && isBookPage(tab.url)) {
+            console.error('キャンセルエラー:', error);
+        }
     }
 });
 
@@ -224,7 +265,7 @@ setInterval(async () => {
         
         // 進捗状況も取得（オプション）
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-        if (tab) {
+        if (tab && isBookPage(tab.url)) {
             try {
                 const progressResponse = await chrome.tabs.sendMessage(tab.id, { action: "getProgress" });
                 if (progressResponse && progressResponse.progress) {
